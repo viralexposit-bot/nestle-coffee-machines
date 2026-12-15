@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Unity Web Player | Nestle_Coffee_Machine</title>
+
+
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #000000;
+        overflow: hidden;
+      }
+
+      #unity-stage {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #000000;
+      }
+
+      #unity-canvas {
+        display: block;
+        background: #000000;
+        aspect-ratio: 16 / 9;
+        max-width: 100%;
+        max-height: 100%;
+      }
+
+      #unity-loading {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background: #000000;
+        z-index: 9999;
+        transition: opacity 0.3s ease;
+      }
+
+      #unity-loading.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      #unity-loading-bar {
+        width: min(280px, 60vw);
+        height: 4px;
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.15);
+        overflow: hidden;
+      }
+
+      #unity-loading-fill {
+        width: 0%;
+        height: 100%;
+        background: #ED1C24;
+        transition: width 0.15s ease-out;
+      }
+
+      #unity-loading-text {
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 13px;
+        letter-spacing: 0.04em;
+        color: rgba(255, 255, 255, 0.7);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="unity-stage">
+      <canvas id="unity-canvas" tabindex="-1"></canvas>
+    </div>
+
+    <div id="unity-loading">
+      <div id="unity-loading-bar">
+        <div id="unity-loading-fill"></div>
+      </div>
+      <div id="unity-loading-text">Loading 0%</div>
+    </div>
+
+    <script src="91ec418e6d648b6842927a57fa2ef64d.loader.js"></script>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+      var loadingOverlay = document.querySelector("#unity-loading");
+      var loadingFill = document.querySelector("#unity-loading-fill");
+      var loadingText = document.querySelector("#unity-loading-text");
+
+      function hideLoading() {
+        if (!loadingOverlay) return;
+        loadingOverlay.classList.add("hidden");
+        loadingOverlay.style.opacity = "0";
+        setTimeout(function () {
+          if (loadingOverlay) {
+            loadingOverlay.style.display = "none";
+          }
+        }, 350);
+      }
+
+      function fitCanvas() {
+        var targetRatio = 16 / 9;
+        var vw = window.innerWidth;
+        var vh = window.innerHeight;
+        var w = vw;
+        var h = w / targetRatio;
+        if (h > vh) {
+          h = vh;
+          w = h * targetRatio;
+        }
+        canvas.style.width = Math.round(w) + "px";
+        canvas.style.height = Math.round(h) + "px";
+      }
+      fitCanvas();
+      window.addEventListener("resize", fitCanvas);
+      window.addEventListener("orientationchange", fitCanvas);
+
+
+      var PARTS = {"data":[["358aea7b66d1ae9012cfec5024405d9c.data.part0.bin",7778590],["358aea7b66d1ae9012cfec5024405d9c.data.part1.bin",7751291],["358aea7b66d1ae9012cfec5024405d9c.data.part2.bin",7775128],["358aea7b66d1ae9012cfec5024405d9c.data.part3.bin",7713874],["358aea7b66d1ae9012cfec5024405d9c.data.part4.bin",7845388],["358aea7b66d1ae9012cfec5024405d9c.data.part5.bin",7786577],["358aea7b66d1ae9012cfec5024405d9c.data.part6.bin",7762129],["358aea7b66d1ae9012cfec5024405d9c.data.part7.bin",8004766],["358aea7b66d1ae9012cfec5024405d9c.data.part8.bin",7968872],["358aea7b66d1ae9012cfec5024405d9c.data.part9.bin",7812522],["358aea7b66d1ae9012cfec5024405d9c.data.part10.bin",7891867],["358aea7b66d1ae9012cfec5024405d9c.data.part11.bin",7878384],["358aea7b66d1ae9012cfec5024405d9c.data.part12.bin",7467522],["358aea7b66d1ae9012cfec5024405d9c.data.part13.bin",7877834],["358aea7b66d1ae9012cfec5024405d9c.data.part14.bin",7633792],["358aea7b66d1ae9012cfec5024405d9c.data.part15.bin",8046245],["358aea7b66d1ae9012cfec5024405d9c.data.part16.bin",8238412],["358aea7b66d1ae9012cfec5024405d9c.data.part17.bin",7825327],["358aea7b66d1ae9012cfec5024405d9c.data.part18.bin",4867457],["358aea7b66d1ae9012cfec5024405d9c.data.part19.bin",168569]],"code":[["eea7913ddef884eb98d79efefe9c0bb7.wasm.part0.bin",1858018],["eea7913ddef884eb98d79efefe9c0bb7.wasm.part1.bin",1940037],["eea7913ddef884eb98d79efefe9c0bb7.wasm.part2.bin",2576404],["eea7913ddef884eb98d79efefe9c0bb7.wasm.part3.bin",3125122],["eea7913ddef884eb98d79efefe9c0bb7.wasm.part4.bin",1364879]]};
+      var totalBytes = PARTS.data.concat(PARTS.code).reduce(function (s, p) { return s + p[1]; }, 0);
+      var loadedBytes = 0;
+      function showProgress(f) {
+        var pct = Math.round(f * 100);
+        loadingFill.style.width = pct + "%";
+        loadingText.textContent = pct >= 99 ? "Starting..." : "Loading " + pct + "%";
+      }
+      // Each part is an independent gzip file, unpacked here so any static host works.
+      async function fetchPart(p) {
+        for (var attempt = 0; ; attempt++) {
+          var got = 0;
+          try {
+            var res = await fetch(p[0]);
+            if (!res.ok) throw new Error(p[0] + ": HTTP " + res.status);
+            var counter = new TransformStream({ transform: function (c, ctl) {
+              got += c.byteLength; loadedBytes += c.byteLength;
+              showProgress(Math.min(loadedBytes / totalBytes, 1) * 0.9);
+              ctl.enqueue(c);
+            } });
+            return await new Response(res.body.pipeThrough(counter).pipeThrough(new DecompressionStream("gzip"))).blob();
+          } catch (e) { loadedBytes -= got; if (attempt >= 2) throw e; }
+        }
+      }
+      async function join(parts, type) {
+        return URL.createObjectURL(new Blob(await Promise.all(parts.map(fetchPart)), { type: type }));
+      }
+
+      Promise.all([join(PARTS.data, "application/octet-stream"), join(PARTS.code, "application/wasm")]).then(function (urls) {
+      return createUnityInstance(canvas, {
+        arguments: [],
+        dataUrl: urls[0],
+        frameworkUrl: "5db0b2b63185529de1a728e6df1e07c6.framework.js",
+        codeUrl: urls[1],
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "Nestle_Coffee_Machine",
+        productVersion: "0.1.0",
+        devicePixelRatio: window.devicePixelRatio || 1,
+      }, function (progress) {
+        showProgress(0.9 + progress * 0.1);
+      });
+      }).then(function (unityInstance) {
+        window.unityInstance = unityInstance;
+        hideLoading();
+      }).catch(function (message) {
+        console.error("Unity WebGL Error:", message);
+        alert(message);
+      });
+
+      // BFCache (Back/Forward Cache) recovery
+      window.addEventListener("pageshow", function (event) {
+        if (event.persisted) {
+          window.location.reload();
+        }
+      });
+
+      // WebGL Context Lost recovery
+      canvas.addEventListener("webglcontextlost", function (event) {
+        event.preventDefault();
+        window.location.reload();
+      }, false);
+    </script>
+  </body>
+</html>
