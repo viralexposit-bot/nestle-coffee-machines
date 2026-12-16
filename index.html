@@ -3,6 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Unity Web Player | Nestle_Coffee_Machine</title>
 
@@ -90,7 +93,7 @@
       <div id="unity-loading-text">Loading 0%</div>
     </div>
 
-    <script src="91ec418e6d648b6842927a57fa2ef64d.loader.js"></script>
+    <script src="935e7912b1c1a6ed595c25f30fed7d12.loader.js"></script>
     <script>
       var canvas = document.querySelector("#unity-canvas");
       var loadingOverlay = document.querySelector("#unity-loading");
@@ -108,7 +111,69 @@
         }, 350);
       }
 
+      // --- Phones and tablets: fill the whole screen ---
+      var isPhone = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      var turned = false, viewW = 0, viewH = 0;
+      function typing() { var e = document.activeElement; return !!e && /^(INPUT|TEXTAREA)$/.test(e.tagName); }
+      function fitPhone() {
+        if (typing()) return; // the keyboard also resizes the window
+        viewW = window.innerWidth; viewH = window.innerHeight;
+        turned = viewH > viewW;
+        canvas.style.position = "absolute";
+        canvas.style.left = canvas.style.top = "0";
+        canvas.style.aspectRatio = "auto";
+        canvas.style.maxWidth = canvas.style.maxHeight = "none";
+        canvas.style.width = (turned ? viewH : viewW) + "px";
+        canvas.style.height = (turned ? viewW : viewH) + "px";
+        canvas.style.transformOrigin = "0 0";
+        canvas.style.transform = turned ? "translateX(" + viewW + "px) rotate(90deg)" : "none";
+      }
+      if (isPhone) {
+        canvas.style.touchAction = "none";
+        // Unity measures taps against an unturned canvas, so give it unturned numbers.
+        var realRect = canvas.getBoundingClientRect.bind(canvas);
+        canvas.getBoundingClientRect = function () { return turned ? new DOMRect(0, 0, viewH, viewW) : realRect(); };
+        var seen = new WeakSet();
+        var turnPoint = function (p) {
+          if (seen.has(p)) return;
+          seen.add(p);
+          var x = p.clientY, y = viewW - p.clientX;
+          ["clientX", "pageX", "screenX", "x"].forEach(function (k) { if (k in p) Object.defineProperty(p, k, { value: x }); });
+          ["clientY", "pageY", "screenY", "y"].forEach(function (k) { if (k in p) Object.defineProperty(p, k, { value: y }); });
+          if ("offsetX" in p) { Object.defineProperty(p, "offsetX", { value: x }); Object.defineProperty(p, "offsetY", { value: y }); }
+          if ("movementX" in p) {
+            var mx = p.movementX, my = p.movementY;
+            Object.defineProperty(p, "movementX", { value: my }); Object.defineProperty(p, "movementY", { value: -mx });
+          }
+        };
+        ["touchstart", "touchmove", "touchend", "touchcancel", "mousedown", "mousemove", "mouseup", "click",
+         "pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(function (type) {
+          window.addEventListener(type, function (e) {
+            if (!turned) return;
+            if (e.touches) [e.touches, e.targetTouches, e.changedTouches].forEach(function (l) { Array.from(l).forEach(turnPoint); });
+            else turnPoint(e);
+          }, { capture: true, passive: true });
+        });
+        // Hide the browser bars on the first tap, where the browser allows it (iPhone Safari may not).
+        var root = document.documentElement, goFull = root.requestFullscreen || root.webkitRequestFullscreen;
+        if (goFull) {
+          canvas.requestFullscreen = canvas.webkitRequestFullscreen = function () { return goFull.call(root); };
+          var firstTap = function () {
+            if (document.fullscreenElement || typing()) return;
+            var r = goFull.call(root, { navigationUI: "hide" });
+            if (r && r.then) r.then(function () { window.removeEventListener("touchend", firstTap, true); }, function () {});
+          };
+          window.addEventListener("touchend", firstTap, true);
+        }
+        document.addEventListener("focusout", function () { setTimeout(fitPhone, 300); });
+        document.addEventListener("fullscreenchange", function () { setTimeout(fitPhone, 100); });
+        window.addEventListener("orientationchange", function () { setTimeout(fitPhone, 300); });
+        if (window.visualViewport) visualViewport.addEventListener("resize", fitPhone);
+      }
+
       function fitCanvas() {
+        if (isPhone) { fitPhone(); return; }
         var targetRatio = 16 / 9;
         var vw = window.innerWidth;
         var vh = window.innerHeight;
@@ -126,7 +191,7 @@
       window.addEventListener("orientationchange", fitCanvas);
 
 
-      var PARTS = {"data":[["358aea7b66d1ae9012cfec5024405d9c.data.part0.bin",7778590],["358aea7b66d1ae9012cfec5024405d9c.data.part1.bin",7751291],["358aea7b66d1ae9012cfec5024405d9c.data.part2.bin",7775128],["358aea7b66d1ae9012cfec5024405d9c.data.part3.bin",7713874],["358aea7b66d1ae9012cfec5024405d9c.data.part4.bin",7845388],["358aea7b66d1ae9012cfec5024405d9c.data.part5.bin",7786577],["358aea7b66d1ae9012cfec5024405d9c.data.part6.bin",7762129],["358aea7b66d1ae9012cfec5024405d9c.data.part7.bin",8004766],["358aea7b66d1ae9012cfec5024405d9c.data.part8.bin",7968872],["358aea7b66d1ae9012cfec5024405d9c.data.part9.bin",7812522],["358aea7b66d1ae9012cfec5024405d9c.data.part10.bin",7891867],["358aea7b66d1ae9012cfec5024405d9c.data.part11.bin",7878384],["358aea7b66d1ae9012cfec5024405d9c.data.part12.bin",7467522],["358aea7b66d1ae9012cfec5024405d9c.data.part13.bin",7877834],["358aea7b66d1ae9012cfec5024405d9c.data.part14.bin",7633792],["358aea7b66d1ae9012cfec5024405d9c.data.part15.bin",8046245],["358aea7b66d1ae9012cfec5024405d9c.data.part16.bin",8238412],["358aea7b66d1ae9012cfec5024405d9c.data.part17.bin",7825327],["358aea7b66d1ae9012cfec5024405d9c.data.part18.bin",4867457],["358aea7b66d1ae9012cfec5024405d9c.data.part19.bin",168569]],"code":[["eea7913ddef884eb98d79efefe9c0bb7.wasm.part0.bin",1858018],["eea7913ddef884eb98d79efefe9c0bb7.wasm.part1.bin",1940037],["eea7913ddef884eb98d79efefe9c0bb7.wasm.part2.bin",2576404],["eea7913ddef884eb98d79efefe9c0bb7.wasm.part3.bin",3125122],["eea7913ddef884eb98d79efefe9c0bb7.wasm.part4.bin",1364879]]};
+      var PARTS = {"code":[["705ba0c3fcde60784a543be49b0d8122.wasm.part0.bin",1897924],["705ba0c3fcde60784a543be49b0d8122.wasm.part1.bin",1898221],["705ba0c3fcde60784a543be49b0d8122.wasm.part2.bin",2574532],["705ba0c3fcde60784a543be49b0d8122.wasm.part3.bin",3126422],["705ba0c3fcde60784a543be49b0d8122.wasm.part4.bin",1375252]],"data":[["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part0.bin",7779487],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part1.bin",7751269],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part2.bin",7774816],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part3.bin",7713389],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part4.bin",7842780],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part5.bin",7785263],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part6.bin",8021334],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part7.bin",7982603],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part8.bin",7756009],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part9.bin",8108721],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part10.bin",7807139],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part11.bin",7854806],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part12.bin",7980864],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part13.bin",7566223],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part14.bin",7341950],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part15.bin",7909100],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part16.bin",7854923],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part17.bin",7827696],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part18.bin",8049352],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part19.bin",7664368],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part20.bin",7910466],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part21.bin",8608281],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part22.bin",8018914],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part23.bin",8047419],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part24.bin",7984428],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part25.bin",8105756],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part26.bin",8100858],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part27.bin",7895811],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part28.bin",4330892],["f8594e8a9ffa8e9cd2542ec6b1c9e187.data.part29.bin",137326]]};
       var totalBytes = PARTS.data.concat(PARTS.code).reduce(function (s, p) { return s + p[1]; }, 0);
       var loadedBytes = 0;
       function showProgress(f) {
@@ -164,7 +229,7 @@
         companyName: "DefaultCompany",
         productName: "Nestle_Coffee_Machine",
         productVersion: "0.1.0",
-        devicePixelRatio: window.devicePixelRatio || 1,
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, isPhone ? 2 : 4),
       }, function (progress) {
         showProgress(0.9 + progress * 0.1);
       });
